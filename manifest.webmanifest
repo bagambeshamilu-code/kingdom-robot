@@ -1,0 +1,11 @@
+{
+  "name": "KINGDOM ROBOT",
+  "short_name": "KINGDOM ROBOT",
+  "description": "Royal multi-market trading intelligence desk",
+  "start_url": "./kingdom_robot_institutional_v6_royal_welcome.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0c0b09",
+  "theme_color": "#0c0b09",
+  "icons": [{"src":"./kingdom-robot-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}

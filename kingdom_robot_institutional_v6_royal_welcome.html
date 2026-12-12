@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c0b09">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="KINGDOM ROBOT"><link rel="manifest" href="manifest.webmanifest">
+<title>KINGDOM ROBOT — Royal Tape V4</title>
+<script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+:root{--bg:#07111f;--panel:#0d1a2b;--panel2:#102238;--line:#20344c;--text:#e8f0fa;--muted:#91a5bc;--gold:#e7b84d;--green:#35d39a;--red:#ff6b78;--blue:#63a9ff;--amber:#ffb454}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% -10%,#163052 0,transparent 40%),var(--bg);color:var(--text);font:14px/1.45 Inter,system-ui,Segoe UI,Arial,sans-serif}
+header{position:sticky;top:0;z-index:10;background:#081525ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:13px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:11px}.logo{width:38px;height:38px;border:1px solid #8e702f;border-radius:12px;display:grid;place-items:center;color:var(--gold);font-weight:900;font-size:18px;background:#211d13}.brand b{letter-spacing:2px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px}
+.header-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pill,.btn,.tab{border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);padding:8px 11px;font-size:12px}.pill{color:var(--muted)}button{cursor:pointer}.btn.primary{background:#5c471b;border-color:#9c7934;color:#ffe2a0}.btn:hover,.tab:hover{border-color:var(--gold)}
+nav{display:flex;gap:7px;padding:12px 18px;overflow:auto;border-bottom:1px solid var(--line);background:#091626}.tab{white-space:nowrap}.tab.active{background:#302719;border-color:var(--gold);color:#ffe2a0}
+main{max-width:1500px;margin:auto;padding:18px}.page{display:none}.page.active{display:block}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 0 14px;flex-wrap:wrap}h1{font-size:22px;margin:0;letter-spacing:.3px}h2{font-size:16px;margin:0 0 12px}h3{font-size:13px;margin:0 0 8px;color:#d7e4f3}.sub{color:var(--muted);font-size:12px}.grid{display:grid;gap:12px}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.card{background:linear-gradient(145deg,#102239,#0b1828);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}.metric{font-size:23px;font-weight:750;margin-top:5px}.muted{color:var(--muted)}.gold{color:var(--gold)}.green{color:var(--green)}.red{color:var(--red)}.amber{color:var(--amber)}.small{font-size:11px}.row{display:flex;align-items:center;justify-content:space-between;gap:8px}.wrap{display:flex;gap:7px;flex-wrap:wrap}.tag{display:inline-flex;padding:3px 7px;border-radius:20px;background:#152a40;border:1px solid #29445f;color:#afc6df;font-size:10px}.tag.live{color:var(--green);border-color:#236b56}.tag.delayed{color:var(--amber);border-color:#765326}.tag.off{color:var(--red);border-color:#713742}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid #1d3147;vertical-align:middle}th{color:var(--muted);font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.8px}tr:last-child td{border-bottom:0}.scroll{overflow:auto}
+input,select{background:#071321;border:1px solid #2a4059;color:var(--text);border-radius:8px;padding:9px;font:inherit;min-width:0}input[type=number]{width:100%}label{display:block;color:var(--muted);font-size:11px;margin:8px 0 5px}.field{min-width:0}.btnrow{display:flex;gap:8px;flex-wrap:wrap}.chartbox{height:340px;min-height:280px}.notice{padding:10px 12px;border-radius:10px;border:1px solid #71562a;background:#211b11;color:#e9ce91;font-size:12px;margin:12px 0}.goodnotice{border-color:#24644e;background:#0c241e;color:#9ce5c7}.badnotice{border-color:#713742;background:#29151b;color:#ffb4bd}.progress{height:6px;background:#1b2e42;border-radius:8px;overflow:hidden}.progress i{display:block;height:100%;background:linear-gradient(90deg,#b28b3a,#f2d17d);width:0}
+.signal{border-left:3px solid var(--green)}.signal.sell{border-left-color:var(--red)}.signal.wait{border-left-color:var(--amber)}.score{font-size:22px;font-weight:800;color:var(--gold)}.empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed #30465f;border-radius:12px}
+#toast{position:fixed;bottom:18px;right:18px;background:#182c41;border:1px solid #45617e;padding:11px 14px;border-radius:10px;display:none;z-index:99;max-width:340px}
+footer{padding:20px;text-align:center;color:#70849a;font-size:10px}
+@media(max-width:950px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){header{padding:10px}.brand small{display:none}main{padding:12px}.g4,.g3,.g2{grid-template-columns:1fr}.metric{font-size:20px}.chartbox{height:280px}}
+
+/* KINGDOM ROBOT V4 — Royal Tape visual system; functionality retained */
+:root{
+ --bg:#0c0b09;--panel:#151310;--panel2:#1c1914;--line:#393229;
+ --text:#eee9df;--muted:#a69d8e;--gold:#d8b36b;--green:#76c5a2;
+ --red:#d98782;--blue:#8aa9c4;--amber:#d6ae67;
+}
+html{background:var(--bg);scroll-behavior:smooth}
+body{background:#0c0b09;color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;letter-spacing:.01em}
+header{min-height:64px;padding:10px clamp(12px,2vw,28px);background:rgba(12,11,9,.97);border-bottom:1px solid #332d24;box-shadow:0 5px 22px #0005}
+.brand{gap:12px}.logo{width:42px;height:42px;border-radius:8px;border:1px solid #6d5835;background:#211b11;color:var(--gold);font-size:17px}
+.brand b{font-family:Georgia,serif;letter-spacing:1.3px;font-size:17px;color:#f1e8d8}
+.brand small{font-size:9px;letter-spacing:2.5px;color:#b7a98e}
+.header-right{gap:7px}.pill{background:#191611;border-color:#40372a;color:#c7bda9;border-radius:22px;padding:7px 11px}
+.btn,.tab{background:#171511;border:1px solid #40382d;color:#e8e0d2;border-radius:6px;padding:9px 13px;font-size:12px;transition:background .15s,border-color .15s}
+.btn.primary{background:linear-gradient(135deg,#e0c17e,#cba45e);border-color:#e0c17e;color:#17120a;font-weight:750}
+.btn:hover,.tab:hover{border-color:var(--gold);background:#282116}
+nav{position:sticky;top:0;z-index:9;gap:4px;padding:8px clamp(10px,2vw,26px);background:rgba(13,12,10,.98);border-bottom:1px solid #393229;scrollbar-width:thin}
+.tab{border:0;border-radius:4px 4px 0 0;background:transparent;padding:11px 14px;color:#bdb4a5}
+.tab.active{background:transparent;color:var(--gold);border:0;box-shadow:inset 0 -2px 0 var(--gold)}
+main{max-width:1600px;padding:18px clamp(12px,2vw,28px) 32px}
+.page{animation:krFade .18s ease-out}.section-head{margin:6px 0 16px}
+h1,h2{font-family:Georgia,"Times New Roman",serif;color:#f0e6d5}
+h1{font-size:clamp(21px,2.2vw,28px);letter-spacing:.2px}
+h2{font-size:18px}h3{color:#e2d6c1}
+.sub,.muted{color:#a79d8d}
+.card{background:#151310;border:1px solid #393229;border-radius:7px;padding:15px;box-shadow:0 8px 22px #0002}
+.metric{font-family:Georgia,serif;font-size:27px;color:#e7d4ad}
+.tag{background:#211c14;border:1px solid #51432d;color:#d2bd91;border-radius:20px;padding:4px 9px}
+.tag.live{color:#91d2b4;border-color:#386a55;background:#122019}
+.tag.delayed{color:#e0bd7a;border-color:#735b31;background:#211a0f}
+.tag.off{color:#e39b96;border-color:#71413e;background:#211211}
+input,select,textarea{background:#100f0d!important;border:1px solid #484033!important;color:#eee7da!important;border-radius:5px!important}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:1px solid var(--gold);outline-offset:2px}
+.notice{background:#211a10;border:1px solid #705831;color:#e6cd98;border-radius:6px}
+.goodnotice{background:#132019;border-color:#3b6c56;color:#9dd5b8}
+.badnotice{background:#211312;border-color:#71413e;color:#e8aaa5}
+.progress{background:#302a20}.progress i{background:linear-gradient(90deg,#a98242,#e7ca88)}
+.signal{border-left:3px solid #76c5a2}.signal.sell{border-left-color:#d98782}.signal.wait{border-left-color:#d6ae67}
+.score{color:#e1c17f}
+table{font-size:12px}th,td{border-bottom-color:#342e25}th{color:#b6a990}
+.empty{border-color:#514638;color:#a79d8d}
+.chartbox{border:1px solid #393229;border-radius:5px;overflow:hidden;background:#100f0d}
+#toast{background:#211c14;border-color:#8c7040;color:#f0dfbc}
+footer{color:#807767}
+@keyframes krFade{from{opacity:.88;transform:translateY(2px)}to{opacity:1;transform:none}}
+/* chart and market desk layouts */
+#chart .grid,#command .grid,#desk .grid{align-items:stretch}
+#priceChart,#tvFrame{background:#100f0d;border:1px solid #393229;border-radius:5px}
+#tvFrame{width:100%;min-height:520px}
+#chartSymbol,#tvSymbol,#tvInterval{min-height:40px}
+button:active{transform:translateY(1px)}
+@media(min-width:1000px){
+ main{padding-top:22px}
+ #chart .chartbox{height:470px}
+}
+@media(max-width:700px){
+ header{align-items:center;padding:9px 11px;gap:6px}
+ .brand{gap:8px}.logo{width:36px;height:36px}.brand b{font-size:14px;letter-spacing:.7px}
+ .brand small{display:block;font-size:7px;letter-spacing:1.3px}
+ .header-right{justify-content:flex-end}.header-right .pill{font-size:9px;padding:6px 8px}
+ #scanBtn{font-size:10px;padding:8px}
+ nav{top:0;padding:5px 8px;gap:2px}
+ .tab{padding:10px 11px;font-size:11px}
+ main{padding:13px 10px 26px}
+ .section-head{align-items:flex-start}
+ .card{padding:12px}
+ .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .g3,.g2{grid-template-columns:1fr}
+ .metric{font-size:22px}
+ .chartbox{height:300px;min-height:260px}
+ #tvFrame{min-height:420px}
+ table{min-width:560px}
+}
+@media(max-width:390px){
+ .brand small{display:none}
+ .header-right .pill#feedState{display:none}
+ .tab{padding:9px 10px}
+ .g4{grid-template-columns:1fr 1fr}
+}
+
+
+/* V6 royal welcome screen */
+#krSplash{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:26px 22px;background:radial-gradient(ellipse at 50% 42%,#251b0d 0%,#151008 42%,#0c0b09 78%);text-align:center;}
+#krSplash[hidden]{display:none!important}.splash-inner{width:min(100%,520px);margin:auto}.splash-crown{width:112px;height:112px;margin:0 auto 26px;color:#d8b36b;filter:drop-shadow(0 5px 18px #b58a3d33)}
+.splash-wordmark{font-size:clamp(30px,8vw,48px);font-weight:300;letter-spacing:.27em;margin-left:.27em;color:#f0e9dd;line-height:1.3}.splash-robot{font-size:clamp(30px,8vw,44px);font-weight:800;letter-spacing:.32em;margin-left:.32em;color:#d8b36b;line-height:1.5}.splash-tagline{font-size:clamp(15px,4vw,20px);line-height:1.65;color:#b8ad9b;margin:20px auto 42px;max-width:440px}.splash-enter{min-width:190px;min-height:68px;border:1px solid #e5c17e;border-radius:13px;background:linear-gradient(135deg,#e4c486,#cba45e);color:#17120a;font-size:25px;font-weight:800;letter-spacing:.03em;box-shadow:0 8px 28px #0005}.splash-feed{margin:32px auto 0;max-width:450px;color:#c3b8a6;font-size:14px;line-height:1.65}.splash-feed .dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#d98782;margin-right:10px}.splash-foot{margin:18px auto 0;color:#918777;font-size:12px;line-height:1.65;max-width:450px}
+@media(max-width:390px){.splash-crown{width:92px;height:92px;margin-bottom:18px}.splash-tagline{margin:16px auto 32px}.splash-feed{margin-top:25px}}
+
+</style>
+</head>
+<body>
+<div id="krSplash" role="dialog" aria-modal="true" aria-label="KINGDOM ROBOT welcome screen">
+ <div class="splash-inner">
+  <svg class="splash-crown" viewBox="0 0 120 120" fill="none" aria-hidden="true"><path d="M13 35L30 49L39 17L59 48L78 13L88 49L108 34L101 84H18L13 35Z" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/><path d="M22 101H99" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></svg>
+  <div class="splash-wordmark">KINGDOM</div><div class="splash-robot">ROBOT</div>
+  <div class="splash-tagline">Live market reader. Buy, sell or stand aside, with stop loss and three targets.</div>
+  <button class="splash-enter" id="krEnter">Enter</button>
+  <div class="splash-feed"><span class="dot"></span><span id="krSplashFeed">Checking market connection. Market data may require internet access and a supported browser.</span></div>
+  <div class="splash-foot">Sound and the voice briefing can start when you tap Enter. Market prices depend on the selected data providers. No simulated prices are used.</div>
+ </div>
+</div>
+<header><div class="brand"><div class="logo">KR</div><div><b>KINGDOM ROBOT</b><small>ROYAL TAPE · MULTI-MARKET INTELLIGENCE</small></div></div>
+<div class="header-right"><span class="pill" id="clock">--:-- EAT</span><span class="pill" id="feedState">FEEDS: NOT SCANNED</span><button class="btn" id="voiceToggle" aria-pressed="false">◖ VOICE OFF</button><button class="btn primary" id="scanBtn">↻ SCAN MARKETS</button></div></header>
+<nav id="nav">
+<button class="tab active" data-page="command">Command Center</button><button class="tab" data-page="signals">Daily A+ Signals</button><button class="tab" data-page="scanner">Market Scanner</button><button class="tab" data-page="cross">Cross-Market</button><button class="tab" data-page="sessions">Sessions</button><button class="tab" data-page="chart">Chart & Analysis</button><button class="tab" data-page="tvfeed">TradingView Live</button><button class="tab" data-page="risk">Risk & Journal</button><button class="tab" data-page="desk">Institutional Desk</button><button class="tab" data-page="admin">Admin & Data</button>
+</nav>
+<main>
+<section class="page active" id="command">
+<div class="section-head"><div><h1>Global Market Command</h1><div class="sub">One dashboard for crypto, metals, indices, FX, energy and macro risk.</div></div><div class="wrap"><span class="tag">STRICT MODE · ≥90/100 · V3</span><span class="tag">NO AUTO-EXECUTION</span></div></div>
+<div class="grid g4">
+<div class="card"><div class="sub">MARKETS TRACKED</div><div class="metric" id="mTracked">24</div><div class="small muted">Across 6 asset classes</div></div>
+<div class="card"><div class="sub">QUALIFIED A+ SETUPS</div><div class="metric gold" id="mSignals">0</div><div class="small muted">Must pass data + structure gates</div></div>
+<div class="card"><div class="sub">LIVE FEEDS</div><div class="metric green" id="mLive">0</div><div class="small muted" id="mFeedDetail">Awaiting scan</div></div>
+<div class="card"><div class="sub">MARKET VOLATILITY</div><div class="metric" id="mVol">—</div><div class="small muted">ATR% median of available markets</div></div>
+</div>
+<div class="grid g2" style="margin-top:12px">
+<div class="card"><div class="row"><h2>Daily market brief</h2><span class="tag" id="briefTime">Not updated</span></div><div id="brief" class="sub">Run a scan to build the market brief. No signal is produced from missing or stale data.</div><div class="wrap" style="margin-top:10px"><button class="btn" id="welcomeVoiceBtn">WELCOME ME</button><button class="btn" id="readBriefBtn">READ DAILY BRIEF</button></div></div>
+<div class="card"><h2>Market data health</h2><div id="healthRows" class="sub">No feed checks yet.</div></div>
+</div>
+<div class="card" style="margin-top:12px"><div class="row"><h2>Top strict setups</h2><span class="sub">Only 90+ and all quality gates passed</span></div><div id="topSignals" class="empty">No qualified signals yet. Scan markets to evaluate current conditions.</div></div>
+</section>
+<section class="page" id="signals"><div class="section-head"><div><h1>Daily A+ Signals</h1><div class="sub">Strict candidate list from the 1-hour rule engine. The engine can return zero signals by design.</div></div><span class="tag">MINIMUM SCORE 90/100</span></div><div id="signalList" class="empty">Scan markets to generate a fresh candidate list.</div></section>
+<section class="page" id="scanner"><div class="section-head"><div><h1>Market Scanner</h1><div class="sub">Instrument universe, feed source, price freshness and technical state.</div></div><select id="assetFilter"><option value="all">All asset classes</option><option>Crypto</option><option>Metals</option><option>Indices</option><option>Forex</option><option>Energy</option><option>Macro</option></select></div><div class="card scroll"><table><thead><tr><th>Market</th><th>Class</th><th>Last price</th><th>Change</th><th>ATR%</th><th>Trend</th><th>Data status</th><th>Source</th></tr></thead><tbody id="marketRows"><tr><td colspan="8" class="muted">No data. Start a scan.</td></tr></tbody></table></div></section>
+<section class="page" id="cross"><div class="section-head"><div><h1>Cross-Market Intelligence</h1><div class="sub">Rolling return relationships are informational context, not standalone trade triggers.</div></div></div><div class="grid g2"><div class="card"><h2>Intermarket watchlist</h2><div id="crossRows" class="sub">Awaiting synchronized price history.</div></div><div class="card"><h2>Macro context</h2><div id="macroBrief" class="sub">DXY, yields, VIX and commodity proxies are monitored when available.</div></div></div><div class="notice">Correlation is calculated only when enough synchronized observations exist. Correlation is not causation and can change quickly. Missing symbols are shown as unavailable, never estimated.</div></section>
+<section class="page" id="sessions"><div class="section-head"><div><h1>Session Intelligence</h1><div class="sub">Times displayed in East Africa Time (UTC+3); sessions use broad reference windows and DST-aware UTC conversion.</div></div></div><div class="grid g3" id="sessionCards"></div><div class="card" style="margin-top:12px"><h2>Session discipline</h2><p class="sub">London and New York liquidity windows can create expansion and false breaks. Wait for a confirmed close, displacement and a defined invalidation. Session labels are context, not a prediction. This build evaluates 1-hour candles; it does not claim multi-timeframe confirmation.</p><div id="sessionNow" class="gold"></div></div></section>
+<section class="page" id="chart"><div class="section-head"><div><h1>Chart & Analysis</h1><div class="sub">Candles and indicator snapshot from the selected instrument's available source.</div></div><select id="chartSymbol"></select></div><div class="card"><div class="row"><div><b id="chartTitle">BTCUSDT</b><div class="sub" id="chartMeta">Select a market</div></div><div class="wrap"><span class="tag" id="chartTrend">Trend —</span><span class="tag" id="chartRsi">RSI —</span><span class="tag" id="chartAtr">ATR —</span></div></div><div id="priceChart" class="chartbox"></div><div class="wrap" style="margin-top:10px"><button class="btn primary" id="readChartBtn">READ THIS CHART ALOUD</button><button class="btn" id="readTapeBtn">READ FULL MARKET TAPE</button><button class="btn" id="stopVoiceBtn">STOP VOICE</button></div><div class="sub" id="chartNote">Chart requires a successful market-data response.</div></div></section>
+<section class="page" id="tvfeed"><div class="section-head"><div><h1>TradingView Live Market Desk</h1><div class="sub">Embedded TradingView chart and market context. Select the exact exchange/broker symbol before using a chart for trade planning.</div></div><span class="tag">TRADINGVIEW WIDGET</span></div>
+<div class="card"><div class="grid g3"><div><label>Market / TradingView symbol</label><select id="tvSymbol"><option value="BINANCE:BTCUSDT">BTC / USDT · Binance</option><option value="BINANCE:ETHUSDT">ETH / USDT · Binance</option><option value="BINANCE:SOLUSDT">SOL / USDT · Binance</option><option value="OANDA:XAUUSD">Gold · OANDA</option><option value="OANDA:XAGUSD">Silver · OANDA</option><option value="FX:EURUSD">EUR / USD · FX</option><option value="FX:GBPUSD">GBP / USD · FX</option><option value="FX:USDJPY">USD / JPY · FX</option><option value="TVC:DXY">US Dollar Index · TVC</option><option value="TVC:VIX">VIX · TVC</option><option value="TVC:US10Y">US 10Y yield · TVC</option><option value="TVC:USOIL">WTI crude · TVC</option><option value="TVC:UKOIL">Brent crude · TVC</option><option value="NASDAQ:NDX">Nasdaq 100 · Nasdaq</option><option value="SP:SPX">S&P 500 · SP</option><option value="DJ:DJI">Dow Jones · DJ</option></select></div><div><label>Chart timeframe</label><select id="tvInterval"><option value="15">15 minutes</option><option value="60" selected>1 hour</option><option value="240">4 hours</option><option value="D">1 day</option><option value="W">1 week</option></select></div><div style="display:flex;align-items:end"><button class="btn primary" id="tvLoad" style="width:100%">LOAD TRADINGVIEW CHART</button></div></div>
+<div class="small muted" id="tvSymbolNote" style="margin:10px 0">Selected symbol: BINANCE:BTCUSDT. Symbol availability and data entitlement depend on TradingView and the exchange.</div>
+<div style="height:620px;max-height:75vh;min-height:420px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0b1420"><iframe id="tvFrame" title="TradingView live chart" src="https://www.tradingview.com/widgetembed/?frameElementId=kr_tv_chart&symbol=BINANCE%3ABTCUSDT&interval=60&hidesidetoolbar=0&symboledit=1&saveimage=1&toolbarbg=0B1420&theme=dark&style=1&timezone=Africa%2FKampala&withdateranges=1&hideideas=1&locale=en" style="width:100%;height:100%;border:0" loading="lazy" allowfullscreen></iframe></div>
+<div class="row" style="margin-top:10px"><span class="small muted">For comparison and charting only. This embedded widget does not feed raw candles into KINGDOM ROBOT's signal calculations.</span><a id="tvOpenLink" href="https://www.tradingview.com/chart/?symbol=BINANCE%3ABTCUSDT" target="_blank" rel="noopener">Open this symbol on TradingView ↗</a></div></div>
+<div class="grid g2" style="margin-top:12px"><div class="card"><h2>What TradingView contributes</h2><ul class="small"><li>Interactive chart, symbol switching and timeframes.</li><li>TradingView-supplied chart data and available indicators.</li><li>Visual cross-check against KINGDOM ROBOT's separate scanner feeds.</li></ul></div><div class="card"><h2>Feed limitations</h2><div class="small muted">TradingView's public widgets do not provide a general raw-data API or export feed for our signal engine. Forex and crypto widget data may be real-time; many stock/index exchange feeds can be delayed or restricted. A paid TradingView profile does not automatically upgrade embedded-widget exchange data. <a href="https://www.tradingview.com/widget-docs/faq/data/" target="_blank" rel="noopener">TradingView data FAQ</a>.</div></div></div></section>
+<section class="page" id="risk"><div class="section-head"><div><h1>Risk & Trading Journal</h1><div class="sub">Position sizing is a calculation aid; contract specifications and pip values must be verified with your broker.</div></div></div><div class="grid g2"><div class="card"><h2>Position risk calculator</h2><div class="grid g2"><div class="field"><label>Account balance</label><input id="balance" type="number" value="1000" min="0"></div><div class="field"><label>Risk per trade (%)</label><input id="riskPct" type="number" value="0.5" min="0" max="5" step=".1"></div><div class="field"><label>Entry price</label><input id="entry" type="number" value="100" step="any"></div><div class="field"><label>Stop-loss price</label><input id="stop" type="number" value="98" step="any"></div></div><button class="btn primary" id="calcRisk" style="margin-top:12px">CALCULATE RISK</button><div id="riskResult" class="notice">Enter values and calculate. Quantity is units only; contract multipliers are not inferred.</div></div><div class="card"><h2>Risk rules</h2><ul class="sub"><li>Suggested planning ceiling: 0.5–1% account risk per trade.</li><li>Set a daily loss limit before trading; stop when reached.</li><li>Do not stack highly correlated positions as if they were independent.</li><li>Never widen a stop to avoid taking a loss.</li><li>Check spread, swap, slippage, margin and contract size with your broker.</li></ul><div class="notice">This tool does not place trades or connect to a broker account.</div></div></div>
+<div class="card" style="margin-top:12px"><div class="row"><h2>Trade journal</h2><button class="btn" id="exportJournal">Export CSV</button></div><div class="grid g4"><div><label>Market</label><input id="jMarket" placeholder="e.g. XAUUSD"></div><div><label>Direction</label><select id="jSide"><option>BUY</option><option>SELL</option></select></div><div><label>Result (R)</label><input id="jResult" type="number" step=".1" placeholder="e.g. 2 or -1"></div><div><label>Setup notes</label><input id="jNotes" placeholder="Reason / lesson"></div></div><button class="btn primary" id="addJournal" style="margin-top:10px">ADD JOURNAL ENTRY</button><div class="scroll" style="margin-top:12px"><table><thead><tr><th>Date</th><th>Market</th><th>Side</th><th>Result R</th><th>Notes</th></tr></thead><tbody id="journalRows"><tr><td colspan="5" class="muted">No journal entries yet.</td></tr></tbody></table></div></div></section>
+
+<section class="page" id="desk">
+<div class="section-head"><div><h1>Institutional Intelligence Desk</h1><div class="sub">Multi-timeframe confirmation, structure mapping, event-risk controls, alerts and historical testing.</div></div><span class="tag">DECISION SUPPORT · NO AUTO-EXECUTION</span></div>
+<div class="grid g2">
+ <div class="card">
+  <div class="row"><h2>Multi-timeframe confirmation</h2><button class="btn primary" id="mtfRun">ANALYSE SELECTED MARKET</button></div>
+  <label>Instrument</label><select id="mtfSymbol"></select>
+  <div class="small muted">Daily = directional context · 4H = structure · 1H = setup · 15M = entry timing. Data is fetched on demand to reduce public-feed load.</div>
+  <div id="mtfResult" class="empty" style="margin-top:12px">Choose an instrument and run multi-timeframe analysis.</div>
+ </div>
+ <div class="card">
+  <h2>SMC / ICT structure map</h2>
+  <label>Instrument</label><select id="smcSymbol"></select>
+  <div id="smcResult" class="sub">Scan markets to populate structure details.</div>
+  <div class="notice">SMC/ICT labels here are rule-based approximations from OHLC candles. They do not identify institutional orders or hidden liquidity with certainty.</div>
+ </div>
+</div>
+<div class="grid g2" style="margin-top:12px">
+ <div class="card">
+  <h2>News & event-risk blackout</h2>
+  <p class="small muted">No trustworthy universal free economic calendar is guaranteed in this file. Add known high-impact events manually; the blackout gate blocks new signal qualification around them.</p>
+  <label>Event name</label><input id="eventName" placeholder="e.g. US CPI / FOMC rate decision">
+  <label>Event date & time (your device local time)</label><input id="eventTime" type="datetime-local">
+  <div class="grid g2"><div><label>Minutes before</label><input id="eventBefore" type="number" value="30" min="0"></div><div><label>Minutes after</label><input id="eventAfter" type="number" value="30" min="0"></div></div>
+  <button class="btn primary" id="addEvent" style="margin-top:10px">ADD EVENT BLACKOUT</button>
+  <div id="eventList" class="sub" style="margin-top:10px">No manual events configured.</div>
+ </div>
+ <div class="card">
+  <h2>Alerts & discipline controls</h2>
+  <label><input type="checkbox" id="soundAlerts" checked style="width:auto"> Sound alert for new A+ signal</label>
+  <label><input type="checkbox" id="browserAlerts" style="width:auto"> Browser notifications (permission required)</label>
+  <label><input type="checkbox" id="strictNews" checked style="width:auto"> Enforce event blackout in strict scanner</label>
+  <div class="btnrow" style="margin-top:10px"><button class="btn" id="enableAlerts">ENABLE NOTIFICATIONS</button><button class="btn" id="testSound">TEST SOUND</button></div>
+  <div id="alertStatus" class="small muted" style="margin-top:8px">Alerts are local to this browser tab.</div>
+  <div class="notice">Browser alerts require permission and may not work when the page is closed or suspended.</div>
+ </div>
+</div>
+<div class="grid g2" style="margin-top:12px">
+ <div class="card">
+  <div class="row"><h2>Historical rule backtest</h2><button class="btn primary" id="runBacktest">RUN BACKTEST</button></div>
+  <label>Instrument</label><select id="btSymbol"></select>
+  <div class="small muted">Tests a simple EMA trend + recent breakout model on locally loaded 1H candles. Fees, spread, slippage and broker execution are not simulated.</div>
+  <div id="btResult" class="empty" style="margin-top:12px">Run a market scan first, then backtest an instrument with sufficient candles.</div>
+ </div>
+ <div class="card">
+  <h2>Account protection limits</h2>
+  <div class="grid g2"><div><label>Daily loss limit (% balance)</label><input id="dailyLimit" type="number" value="2" min=".1" max="20" step=".1"></div><div><label>Weekly loss limit (% balance)</label><input id="weeklyLimit" type="number" value="5" min=".1" max="30" step=".1"></div><div><label>Max concurrent positions</label><input id="maxPositions" type="number" value="3" min="1" max="20"></div><div><label>Max risk per trade (%)</label><input id="maxTradeRisk" type="number" value="1" min=".1" max="5" step=".1"></div></div>
+  <button class="btn primary" id="saveLimits" style="margin-top:10px">SAVE PROTECTION LIMITS</button>
+  <div id="protectionStatus" class="notice">Limits are planning safeguards. The app cannot observe open broker positions or enforce limits at a broker.</div>
+ </div>
+</div>
+<div class="card" style="margin-top:12px"><div class="row"><h2>Signal audit trail</h2><button class="btn" id="exportSignals">EXPORT SIGNAL LOG</button></div><div class="scroll"><table><thead><tr><th>Time</th><th>Market</th><th>Side</th><th>Score</th><th>Feed</th><th>Event gate</th></tr></thead><tbody id="signalLogRows"><tr><td colspan="6" class="muted">No signal records yet.</td></tr></tbody></table></div></div>
+</section>
+<section class="page" id="admin"><div class="section-head"><div><h1>Admin & Data Engine</h1><div class="sub">Configure optional API access, source priority, scan interval and strict gate.</div></div></div>
+<div class="grid g2"><div class="card"><h2>Hybrid data configuration</h2><label>Twelve Data API key (optional)</label><input id="tdKey" type="password" placeholder="Paste your key — stored only in this browser"><label>Yahoo Finance public chart fallback</label><select id="yahooEnabled"><option value="yes">Enabled</option><option value="no">Disabled</option></select><label>Binance public market feed</label><select id="binanceEnabled"><option value="yes">Enabled</option><option value="no">Disabled</option></select><label>Auto scan interval</label><select id="scanInterval"><option value="0">Manual only</option><option value="5">Every 5 minutes</option><option value="15" selected>Every 15 minutes</option><option value="30">Every 30 minutes</option><option value="60">Every 60 minutes</option></select><button class="btn primary" id="saveSettings" style="margin-top:12px">SAVE SETTINGS</button><p class="small muted">API key is stored in local browser storage. Do not use a key with trading permissions. Twelve Data free-plan quotas and instrument coverage vary.</p></div>
+<div class="card"><h2>Signal engine rules</h2><div class="row"><span>Strict score threshold</span><b class="gold">90 / 100</b></div><div class="progress"><i style="width:90%"></i></div><div class="row" style="margin-top:10px"><span>Minimum data quality</span><b>Fresh + sufficient bars</b></div><div class="row"><span>Analysis timeframe</span><b>1h candles</b></div><div class="row"><span>Risk/reward floor</span><b>1.8R model check</b></div><div class="row"><span>Execution</span><b class="green">Disabled</b></div><div class="notice">A 90/100 score is a rule-confluence score, not a 90% probability of winning. This is a deterministic educational scanner, not an AI prediction model.</div></div></div>
+<div class="card" style="margin-top:12px"><h2>Phone notifications & install</h2><p class="small muted">Enable browser notification permission for alerts while KINGDOM ROBOT is open. Background push when the app is closed requires HTTPS hosting, an installed PWA and a connected push server with VAPID credentials.</p><div class="btnrow"><button class="btn primary" id="krEnableNotifications">ENABLE PHONE NOTIFICATIONS</button><button class="btn" id="krInstallHelp">INSTALL / BACKGROUND PUSH INFO</button></div><div id="krPushStatus" class="notice" style="margin-top:10px">Background push is not connected yet. This standalone HTML cannot send notifications after it is closed.</div></div>
+<div class="card" style="margin-top:12px"><div class="row"><h2>Feed diagnostics</h2><button class="btn" id="testFeeds">TEST FEEDS</button></div><div id="diagnostics" class="sub">No diagnostics run yet.</div></div>
+<div class="notice badnotice">Market data availability depends on source permissions, CORS, region, plan limits and symbol support. CFDs such as US30 and US100 are broker-defined symbols; the app uses exchange/index proxies where available and labels them as proxies. Never treat proxy prices as executable broker quotes.</div></section>
+</main><footer>KINGDOM ROBOT V3 INSTITUTIONAL EDITION · Research and decision-support only · No financial advice · No trade execution · Verify all prices and contract specifications independently.</footer><div id="toast"></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), now=()=>new Date();
+const universe=[
+{symbol:"BTCUSDT",name:"Bitcoin",asset:"Crypto",provider:"binance",yahoo:"BTC-USD",td:"BTC/USD"},
+{symbol:"ETHUSDT",name:"Ethereum",asset:"Crypto",provider:"binance",yahoo:"ETH-USD",td:"ETH/USD"},
+{symbol:"SOLUSDT",name:"Solana",asset:"Crypto",provider:"binance",yahoo:"SOL-USD",td:"SOL/USD"},
+{symbol:"XRPUSDT",name:"XRP",asset:"Crypto",provider:"binance",yahoo:"XRP-USD",td:"XRP/USD"},
+{symbol:"XAUUSD",name:"Gold",asset:"Metals",provider:"yahoo",yahoo:"GC=F",td:"XAU/USD"},
+{symbol:"XAGUSD",name:"Silver",asset:"Metals",provider:"yahoo",yahoo:"SI=F",td:"XAG/USD"},
+{symbol:"XPTUSD",name:"Platinum",asset:"Metals",provider:"yahoo",yahoo:"PL=F",td:"XPT/USD"},
+{symbol:"HG",name:"Copper",asset:"Metals",provider:"yahoo",yahoo:"HG=F",td:"Copper"},
+{symbol:"US30",name:"Dow Jones proxy",asset:"Indices",provider:"yahoo",yahoo:"YM=F",td:""},
+{symbol:"US100",name:"Nasdaq 100 proxy",asset:"Indices",provider:"yahoo",yahoo:"NQ=F",td:""},
+{symbol:"US500",name:"S&P 500 proxy",asset:"Indices",provider:"yahoo",yahoo:"ES=F",td:""},
+{symbol:"US2000",name:"Russell 2000 proxy",asset:"Indices",provider:"yahoo",yahoo:"RTY=F",td:""},
+{symbol:"VIX",name:"Volatility index",asset:"Macro",provider:"yahoo",yahoo:"^VIX",td:""},
+{symbol:"DXY",name:"US Dollar Index proxy",asset:"Macro",provider:"yahoo",yahoo:"DX-Y.NYB",td:""},
+{symbol:"US10Y",name:"US 10Y yield proxy",asset:"Macro",provider:"yahoo",yahoo:"^TNX",td:""},
+{symbol:"EURUSD",name:"Euro / US Dollar",asset:"Forex",provider:"yahoo",yahoo:"EURUSD=X",td:"EUR/USD"},
+{symbol:"GBPUSD",name:"Pound / US Dollar",asset:"Forex",provider:"yahoo",yahoo:"GBPUSD=X",td:"GBP/USD"},
+{symbol:"USDJPY",name:"US Dollar / Yen",asset:"Forex",provider:"yahoo",yahoo:"JPY=X",td:"USD/JPY"},
+{symbol:"AUDUSD",name:"Australian / US Dollar",asset:"Forex",provider:"yahoo",yahoo:"AUDUSD=X",td:"AUD/USD"},
+{symbol:"USDCAD",name:"US Dollar / Canadian",asset:"Forex",provider:"yahoo",yahoo:"CAD=X",td:"USD/CAD"},
+{symbol:"USDCHF",name:"US Dollar / Swiss Franc",asset:"Forex",provider:"yahoo",yahoo:"CHF=X",td:"USD/CHF"},
+{symbol:"USOIL",name:"WTI crude proxy",asset:"Energy",provider:"yahoo",yahoo:"CL=F",td:""},
+{symbol:"UKOIL",name:"Brent crude proxy",asset:"Energy",provider:"yahoo",yahoo:"BZ=F",td:""},
+{symbol:"NATGAS",name:"Natural gas proxy",asset:"Energy",provider:"yahoo",yahoo:"NG=F",td:""}
+];
+let marketData={},signals=[],chart=null,candleSeries=null,autoTimer=null,settings={tdKey:"",yahooEnabled:"yes",binanceEnabled:"yes",scanInterval:"15"},journal=[];
+const fmt=(n,d=2)=>Number.isFinite(n)?n.toLocaleString(undefined,{maximumFractionDigits:d,minimumFractionDigits:d}):"—";
+function toast(s){$("toast").textContent=s;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",3200)}
+function statusTag(s){return `<span class="tag ${s==="LIVE"?"live":s==="DELAYED"?"delayed":"off"}">${s}</span>`}
+function loadSettings(){try{settings={...settings,...JSON.parse(localStorage.getItem("krSettings")||"{}")};journal=JSON.parse(localStorage.getItem("krJournal")||"[]")}catch(e){} $("tdKey").value=settings.tdKey||"";$("yahooEnabled").value=settings.yahooEnabled;$("binanceEnabled").value=settings.binanceEnabled;$("scanInterval").value=settings.scanInterval}
+function saveSettings(){settings={tdKey:$("tdKey").value.trim(),yahooEnabled:$("yahooEnabled").value,binanceEnabled:$("binanceEnabled").value,scanInterval:$("scanInterval").value};localStorage.setItem("krSettings",JSON.stringify(settings));setupAuto();toast("Settings saved in this browser.");}
+async function fetchJson(url,timeout=10000){const c=new AbortController(),t=setTimeout(()=>c.abort(),timeout);try{const r=await fetch(url,{signal:c.signal,cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);return await r.json()}finally{clearTimeout(t)}}
+async function getBinance(sym){const [ticker,kl]=await Promise.all([fetchJson(`https://api.binance.com/api/v3/ticker/24hr?symbol=${sym}`),fetchJson(`https://api.binance.com/api/v3/klines?symbol=${sym}&interval=1h&limit=220`)]);return {price:+ticker.lastPrice,change:+ticker.priceChangePercent,bars:kl.map(k=>({time:k[0]/1000,open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]})),source:"Binance Spot",status:"LIVE",stamp:Date.now()}}
+async function getYahoo(item){const range="1mo",interval="1h",url=`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(item.yahoo)}?range=${range}&interval=${interval}`;const j=await fetchJson(url);const r=j.chart?.result?.[0];if(!r)throw Error(j.chart?.error?.description||"No Yahoo result");const q=r.indicators.quote[0],bars=r.timestamp.map((t,i)=>({time:t,open:q.open[i],high:q.high[i],low:q.low[i],close:q.close[i],volume:q.volume?.[i]||0})).filter(x=>[x.open,x.high,x.low,x.close].every(Number.isFinite));if(bars.length<60)throw Error("Insufficient bars");const meta=r.meta,price=meta.regularMarketPrice??bars.at(-1).close,prev=meta.chartPreviousClose??bars[0].open;return {price,change:prev?(price/prev-1)*100:NaN,bars,source:"Yahoo public chart · proxy",status:"DELAYED",stamp:bars.at(-1).time*1000,currency:meta.currency||""}}
+async function getTwelve(item){const key=settings.tdKey;if(!key||!item.td)throw Error("Twelve Data key/symbol unavailable");const sym=encodeURIComponent(item.td);const j=await fetchJson(`https://api.twelvedata.com/time_series?symbol=${sym}&interval=1h&outputsize=200&apikey=${encodeURIComponent(key)}`);if(j.status==="error"||!j.values)throw Error(j.message||"Twelve Data unavailable");const bars=j.values.slice().reverse().map(v=>({time:Math.floor(new Date(v.datetime+"Z").getTime()/1000),open:+v.open,high:+v.high,low:+v.low,close:+v.close,volume:+(v.volume||0)})).filter(x=>[x.open,x.high,x.low,x.close].every(Number.isFinite));if(bars.length<60)throw Error("Insufficient bars");return {price:bars.at(-1).close,change:(bars.at(-1).close/bars[0].open-1)*100,bars,source:"Twelve Data",status:"LIVE",stamp:bars.at(-1).time*1000}}
+async function loadMarket(item){let errors=[];if(item.provider==="binance"&&settings.binanceEnabled==="yes"){try{return {...item,...await getBinance(item.symbol)}}catch(e){errors.push("Binance: "+e.message)}}
+if(settings.tdKey&&item.td){try{return {...item,...await getTwelve(item)}}catch(e){errors.push("Twelve Data: "+e.message)}}
+if(settings.yahooEnabled==="yes"&&item.yahoo){try{return {...item,...await getYahoo(item)}}catch(e){errors.push("Yahoo: "+e.message)}}
+return {...item,price:NaN,change:NaN,bars:[],source:"Unavailable",status:"OFFLINE",stamp:0,error:errors.join(" | ")||"No compatible source"}}
+function ema(a,p){let k=2/(p+1),v=a[0];return a.map((x,i)=>v=i===0?x:x*k+v*(1-k))}
+function rsi(a,p=14){if(a.length<p+1)return NaN;let g=0,l=0;for(let i=a.length-p;i<a.length;i++){let d=a[i]-a[i-1];if(d>0)g+=d;else l-=d}return l===0?100:100-100/(1+g/l)}
+function atr(b,p=14){if(b.length<p+1)return NaN;let tr=[];for(let i=1;i<b.length;i++)tr.push(Math.max(b[i].high-b[i].low,Math.abs(b[i].high-b[i-1].close),Math.abs(b[i].low-b[i-1].close)));return tr.slice(-p).reduce((x,y)=>x+y,0)/p}
+function adxApprox(b,p=14){if(b.length<p+2)return NaN;let plus=0,minus=0;for(let i=b.length-p;i<b.length;i++){let u=b[i].high-b[i-1].high,d=b[i-1].low-b[i].low;if(u>d&&u>0)plus+=u;if(d>u&&d>0)minus+=d}return 100*Math.abs(plus-minus)/(plus+minus||1)}
+function analyze(m){const b=m.bars||[],c=b.map(x=>x.close);if(b.length<60)return {...m,quality:false,reason:"Less than 60 bars"};const e20=ema(c,20),e50=ema(c,50),rr=rsi(c),aa=atr(b),adx=adxApprox(b),last=b.at(-1),prev=b.at(-2),atrPct=aa/last.close*100;const bullish=last.close>e20.at(-1)&&e20.at(-1)>e50.at(-1),bearish=last.close<e20.at(-1)&&e20.at(-1)<e50.at(-1);const recent=b.slice(-20,-1),high=Math.max(...recent.map(x=>x.high)),low=Math.min(...recent.map(x=>x.low));const displacement=Math.abs(last.close-prev.close)>aa*.65;const bosUp=last.close>high,bosDn=last.close<low;const direction=bullish&&rr>48&&rr<72&&bosUp?"BUY":bearish&&rr<52&&rr>28&&bosDn?"SELL":"WAIT";let score=0;score+=bullish||bearish?25:0;score+=adx>=20?15:0;score+=displacement?15:0;score+=bosUp||bosDn?20:0;score+=direction!=="WAIT"?10:0;score+=rr>35&&rr<65?10:0;score+=atrPct>.03&&atrPct<3?5:0;
+const age=Date.now()-m.stamp;const fresh=m.status==="LIVE"?age<15*60*1000:age<90*60*1000;const quality=fresh&&m.status!=="OFFLINE"&&b.length>=100&&Number.isFinite(aa)&&aa>0;const rrModel=2;const reason=!quality?"Data quality/freshness gate failed":direction==="WAIT"?"No confirmed directional structure":score<90?"Confluence score below 90":"Qualified";
+return {...m,ema20:e20.at(-1),ema50:e50.at(-1),rsi:rr,atr:aa,atrPct,adx,bias:bullish?"BULLISH":bearish?"BEARISH":"MIXED",direction,score,quality,fresh,reason,rrModel,high,low}}
+function buildSignals(){signals=Object.values(marketData).map(analyze).filter(x=>x.quality&&x.direction!=="WAIT"&&x.score>=90&&x.rrModel>=1.8).sort((a,b)=>b.score-a.score)}
+async function scan(){if(window._scanning)return;window._scanning=true;$("scanBtn").textContent="SCANNING…";$("feedState").textContent="FEEDS: CHECKING";const results=await Promise.all(universe.map(loadMarket));marketData=Object.fromEntries(results.map(x=>[x.symbol,analyze(x)]));buildSignals();renderAll();$("scanBtn").textContent="↻ SCAN MARKETS";window._scanning=false;const live=results.filter(x=>x.status==="LIVE").length,del=results.filter(x=>x.status==="DELAYED").length;$("feedState").textContent=`FEEDS: ${live} LIVE · ${del} DELAYED`;toast(`Scan complete: ${signals.length} strict A+ setup(s).`)}
+function renderAll(){const vals=Object.values(marketData),live=vals.filter(x=>x.status==="LIVE").length,valid=vals.filter(x=>x.quality),vol=valid.map(x=>x.atrPct).filter(Number.isFinite);$("mTracked").textContent=universe.length;$("mSignals").textContent=signals.length;$("mLive").textContent=live;$("mFeedDetail").textContent=`${vals.filter(x=>x.status==="DELAYED").length} delayed · ${vals.filter(x=>x.status==="OFFLINE").length} offline`;$("mVol").textContent=vol.length?fmt(vol.sort((a,b)=>a-b)[Math.floor(vol.length/2)],2)+"%":"—";$("briefTime").textContent=now().toLocaleTimeString();$("brief").innerHTML=`${live} live crypto/API feed(s), ${vals.filter(x=>x.status==="DELAYED").length} delayed public quote feed(s), ${vals.filter(x=>x.status==="OFFLINE").length} unavailable. Strict scanner found <b class="gold">${signals.length}</b> A+ candidate(s). ${signals.length?"Best candidate: "+signals[0].name+" ("+signals[0].direction+", "+signals[0].score+"/100).":"No market currently meets every strict condition. Patience is a valid outcome."}<br><br>Macro context is limited by the instruments that returned valid synchronized data.`;renderHealth();renderSignals();renderMarkets();renderCross();renderChartOptions();renderSessions();renderJournal()}
+function renderHealth(){const vals=Object.values(marketData);$("healthRows").innerHTML=vals.map(x=>`<div class="row" style="padding:4px 0"><span>${x.symbol}</span><span>${statusTag(x.status)} <span class="small muted">${x.source}</span></span></div>`).join("")}
+function signalCard(x){return `<div class="card signal ${x.direction==="SELL"?"sell":""}" style="margin-bottom:9px"><div class="row"><div><b>${x.symbol}</b> <span class="tag">${x.asset}</span><div class="sub">${x.name} · ${x.direction} · ${x.bias}</div></div><div class="score">${x.score}<small class="small muted">/100</small></div></div><div class="grid g4" style="margin-top:10px"><div><div class="small muted">Price</div><b>${fmt(x.price, x.price<10?5:2)}</b></div><div><div class="small muted">RSI</div><b>${fmt(x.rsi,1)}</b></div><div><div class="small muted">ATR%</div><b>${fmt(x.atrPct,2)}%</b></div><div><div class="small muted">Model R:R</div><b>2.0R</b></div></div><div class="sub" style="margin-top:8px">Structure: ${x.direction==="BUY"?"Close broke recent 20-bar high": "Close broke recent 20-bar low"} · Source: ${x.source}. Score is confluence, not win probability.</div></div>`}
+function renderSignals(){$("signalList").innerHTML=signals.length?signals.map(signalCard).join(""):`<div class="empty">No A+ setups qualify right now.<br><span class="small">Strict mode requires score ≥90, fresh data, at least 100 bars, directional trend, displacement and a 20-bar structure break. The app intentionally does not lower the threshold to manufacture signals.</span></div>`;$("topSignals").innerHTML=signals.length?signals.slice(0,3).map(signalCard).join(""):`<div class="empty">No qualified A+ setups. Wait for better conditions.</div>`}
+function renderMarkets(){const f=$("assetFilter").value;const vals=Object.values(marketData).filter(x=>f==="all"||x.asset===f);$("marketRows").innerHTML=vals.map(x=>`<tr><td><b>${x.symbol}</b><div class="small muted">${x.name}</div></td><td>${x.asset}</td><td>${fmt(x.price,x.price<10?5:2)}</td><td class="${x.change>=0?"green":"red"}">${Number.isFinite(x.change)?fmt(x.change)+"%":"—"}</td><td>${Number.isFinite(x.atrPct)?fmt(x.atrPct)+"%":"—"}</td><td>${x.bias||"—"}</td><td>${statusTag(x.status)}</td><td class="small">${x.source||"—"}</td></tr>`).join("")||'<tr><td colspan="8">No instruments in this filter.</td></tr>'}
+function corr(a,b){let n=Math.min(a.length,b.length);if(n<20)return NaN;a=a.slice(-n);b=b.slice(-n);let ma=a.reduce((x,y)=>x+y,0)/n,mb=b.reduce((x,y)=>x+y,0)/n,num=0,da=0,db=0;for(let i=0;i<n;i++){num+=(a[i]-ma)*(b[i]-mb);da+=(a[i]-ma)**2;db+=(b[i]-mb)**2}return num/Math.sqrt(da*db||1)}
+function returns(m){return (m?.bars||[]).map(x=>x.close).filter(Number.isFinite).slice(-80).slice(1).map((v,i,a)=>Math.log(v/((m.bars||[]).map(x=>x.close).slice(-80)[i])))}
+function renderCross(){const pairs=[["DXY","XAUUSD","Dollar / Gold"],["DXY","EURUSD","Dollar / EURUSD"],["XAUUSD","XAGUSD","Gold / Silver"],["VIX","US100","VIX / Nasdaq"],["US10Y","XAUUSD","US 10Y yield / Gold"],["USOIL","USDCAD","WTI / USD-CAD"],["BTCUSDT","US100","Bitcoin / Nasdaq"]];$("crossRows").innerHTML=pairs.map(([a,b,label])=>{let x=marketData[a],y=marketData[b],v=x?.bars?.length&&y?.bars?.length?corr(returns(x),returns(y)):NaN;return `<div class="row" style="padding:9px 0;border-bottom:1px solid #1d3147"><div><b>${label}</b><div class="small muted">${a} × ${b}</div></div><b>${Number.isFinite(v)?fmt(v,2):"Insufficient data"}</b></div>`}).join("");let d=marketData.DXY,g=marketData.XAUUSD,v=marketData.VIX,y=marketData.US10Y;$("macroBrief").innerHTML=[["DXY",d],["Gold",g],["VIX",v],["US10Y yield proxy",y]].map(([n,x])=>`<div class="row" style="padding:7px 0;border-bottom:1px solid #1d3147"><span>${n}</span><span>${x&&Number.isFinite(x.price)?fmt(x.price):"Unavailable"} ${x?statusTag(x.status):""}</span></div>`).join("")}
+function etNow(){return new Date(new Date().toLocaleString("en-US",{timeZone:"Africa/Kampala"}))}
+function renderSessions(){let t=etNow(),mins=t.getHours()*60+t.getMinutes();const ss=[["Asia",3*60,12*60,"Tokyo / Asia broad window"],["London",10*60,19*60,"London broad window"],["New York",15*60,24*60,"New York broad window"]];$("sessionCards").innerHTML=ss.map(([n,a,b,d])=>{let on=mins>=a&&mins<b;return `<div class="card"><div class="row"><h2>${n}</h2><span class="tag ${on?"live":""}">${on?"ACTIVE":"INACTIVE"}</span></div><div class="metric">${String(Math.floor(a/60)).padStart(2,"0")}:00 – ${String(Math.floor(b/60)%24).padStart(2,"0")}:00</div><div class="small muted">EAT · ${d}</div></div>`}).join("");$("sessionNow").textContent=`Current EAT time: ${t.toLocaleTimeString("en-GB")} · These are broad reference windows, not exact exchange hours.`}
+function renderChartOptions(){let s=$("chartSymbol"),old=s.value;s.innerHTML=universe.map(x=>`<option value="${x.symbol}">${x.symbol} — ${x.name}</option>`).join("");if(universe.some(x=>x.symbol===old))s.value=old;drawChart()}
+function drawChart(){let sym=$("chartSymbol").value||"BTCUSDT",m=marketData[sym];$("chartTitle").textContent=sym;if(!m||!m.bars?.length){$("chartMeta").textContent="No candles available";$("chartNote").textContent="Data source did not return candles.";return} $("chartMeta").textContent=`${m.source} · ${m.status} · ${m.bars.length} candles`;$("chartTrend").textContent="Trend "+(m.bias||"—");$("chartRsi").textContent="RSI "+fmt(m.rsi,1);$("chartAtr").textContent="ATR "+fmt(m.atrPct,2)+"%";const el=$("priceChart");el.innerHTML="";if(window.LightweightCharts){chart=LightweightCharts.createChart(el,{width:el.clientWidth,height:el.clientHeight,layout:{background:{color:"#0b1828"},textColor:"#9bb0c6"},grid:{vertLines:{color:"#172a3e"},horzLines:{color:"#172a3e"}},rightPriceScale:{borderColor:"#294057"},timeScale:{borderColor:"#294057",timeVisible:true}});candleSeries=chart.addCandlestickSeries({upColor:"#35d39a",downColor:"#ff6b78",borderVisible:false,wickUpColor:"#35d39a",wickDownColor:"#ff6b78"});candleSeries.setData(m.bars.map(b=>({time:b.time,open:b.open,high:b.high,low:b.low,close:b.close})));chart.timeScale().fitContent();window.addEventListener("resize",()=>{if(chart)chart.applyOptions({width:el.clientWidth})},{once:true});$("chartNote").textContent="Candles are provider-supplied; Yahoo proxy feeds may be delayed. Chart is not an execution chart."}else{let c=document.createElement("canvas");c.width=el.clientWidth*2;c.height=el.clientHeight*2;c.style.width="100%";c.style.height="100%";el.appendChild(c);let ctx=c.getContext("2d"),b=m.bars.slice(-100),lo=Math.min(...b.map(x=>x.low)),hi=Math.max(...b.map(x=>x.high));ctx.scale(2,2);ctx.strokeStyle="#35d39a";b.forEach((x,i)=>{let xx=i*(el.clientWidth/b.length),y=v=>el.clientHeight-(v-lo)/(hi-lo)*el.clientHeight;ctx.beginPath();ctx.moveTo(xx,y(x.high));ctx.lineTo(xx,y(x.low));ctx.stroke();ctx.fillRect(xx-1,y(Math.max(x.open,x.close)),3,Math.max(1,Math.abs(y(x.open)-y(x.close))))})}}
+function renderJournal(){$("journalRows").innerHTML=journal.length?journal.slice().reverse().map(x=>`<tr><td>${x.date}</td><td>${esc(x.market)}</td><td>${x.side}</td><td class="${x.result>=0?"green":"red"}">${fmt(x.result,1)}R</td><td>${esc(x.notes)}</td></tr>`).join(""):'<tr><td colspan="5" class="muted">No journal entries yet.</td></tr>'}
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function addJournal(){let x={date:now().toISOString().slice(0,10),market:$("jMarket").value.trim(),side:$("jSide").value,result:+$("jResult").value,notes:$("jNotes").value.trim()};if(!x.market||!Number.isFinite(x.result)){toast("Enter a market and numeric R result.");return}journal.push(x);localStorage.setItem("krJournal",JSON.stringify(journal));$("jMarket").value=$("jResult").value=$("jNotes").value="";renderJournal()}
+function exportJournal(){let rows=[["Date","Market","Side","Result R","Notes"],...journal.map(x=>[x.date,x.market,x.side,x.result,x.notes])];let csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="kingdom-robot-journal.csv";a.click();URL.revokeObjectURL(a.href)}
+function calcRisk(){let bal=+$("balance").value,r=+$("riskPct").value/100,e=+$("entry").value,s=+$("stop").value,dist=Math.abs(e-s),cash=bal*r;if(!(bal>0&&r>0&&r<=.05&&dist>0&&Number.isFinite(dist))){$("riskResult").textContent="Check inputs: positive balance, risk up to 5%, and different entry/stop prices.";return}let qty=cash/dist;$("riskResult").innerHTML=`Risk budget: <b>${fmt(cash,2)}</b> account currency · Stop distance: <b>${fmt(dist,5)}</b> · Theoretical quantity: <b>${fmt(qty,5)} units</b>. This excludes contract multipliers, pip values, fees, spread and slippage.`}
+async function testFeeds(){let out=[];for(let m of universe.slice(0,4)){let r=await loadMarket(m);out.push(`${m.symbol}: ${r.status} — ${r.source}${r.error?" ("+r.error+")":""}`)}let y=await loadMarket(universe[4]);out.push(`Gold proxy: ${y.status} — ${y.source}${y.error?" ("+y.error+")":""}`);$("diagnostics").innerHTML=out.map(x=>`<div style="padding:5px 0;border-bottom:1px solid #20344c">${esc(x)}</div>`).join("")}
+function setupAuto(){if(autoTimer)clearInterval(autoTimer);let n=+settings.scanInterval;if(n>0)autoTimer=setInterval(scan,n*60000)}
+$("nav").addEventListener("click",e=>{let b=e.target.closest("[data-page]");if(!b)return;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===b.dataset.page));if(b.dataset.page==="chart")drawChart()});
+$("scanBtn").onclick=scan;$("saveSettings").onclick=saveSettings;$("testFeeds").onclick=testFeeds;$("assetFilter").onchange=renderMarkets;$("chartSymbol").onchange=drawChart;$("addJournal").onclick=addJournal;$("exportJournal").onclick=exportJournal;$("calcRisk").onclick=calcRisk;
+function tick(){let t=etNow();$("clock").textContent=t.toLocaleTimeString("en-GB")+" EAT";}setInterval(tick,1000);tick();loadSettings();setupAuto();renderSessions();setInterval(renderSessions,30000);$("chartSymbol").innerHTML=universe.map(x=>`<option value="${x.symbol}">${x.symbol}</option>`).join("");renderJournal();
+
+// V3 institutional layer — conservative, transparent and local-first.
+const krV3={events:[],signalLog:[],limits:{daily:2,weekly:5,positions:3,risk:1},lastSignalKeys:new Set()};
+try{krV3.events=JSON.parse(localStorage.getItem("krV3Events")||"[]");krV3.signalLog=JSON.parse(localStorage.getItem("krV3SignalLog")||"[]");krV3.limits={...krV3.limits,...JSON.parse(localStorage.getItem("krV3Limits")||"{}")}}catch(e){}
+function activeEventGate(at=Date.now()){
+ if($("strictNews")&&!$("strictNews").checked)return null;
+ for(const ev of krV3.events){const t=new Date(ev.time).getTime();if(at>=t-ev.before*60000&&at<=t+ev.after*60000)return ev}
+ return null;
+}
+function refreshV3Selects(){
+ ["mtfSymbol","smcSymbol","btSymbol"].forEach(id=>{const el=$(id);if(!el)return;const old=el.value;el.innerHTML=universe.map(u=>`<option value="${u.symbol}">${u.symbol} — ${u.name}</option>`).join("");if(universe.some(u=>u.symbol===old))el.value=old});
+}
+function saveEvents(){localStorage.setItem("krV3Events",JSON.stringify(krV3.events));renderEvents()}
+function renderEvents(){
+ const el=$("eventList");if(!el)return;
+ el.innerHTML=krV3.events.length?krV3.events.slice().sort((a,b)=>new Date(a.time)-new Date(b.time)).map((e,i)=>`<div class="row" style="padding:6px 0;border-bottom:1px solid #20344c"><span><b>${esc(e.name)}</b><br><span class="small muted">${new Date(e.time).toLocaleString()} · −${e.before}/+${e.after} min</span></span><button class="btn" data-remove-event="${i}">Remove</button></div>`).join(""):"No manual events configured.";
+ el.querySelectorAll("[data-remove-event]").forEach(b=>b.onclick=()=>{krV3.events.splice(+b.dataset.removeEvent,1);saveEvents()});
+}
+function renderSMC(){
+ const m=marketData[$("smcSymbol")?.value||"BTCUSDT"],el=$("smcResult");if(!el)return;
+ if(!m?.bars?.length){el.textContent="No candles available for this market.";return}
+ const b=m.bars, recent=b.slice(-30),prior=b.slice(-60,-30);if(recent.length<20||prior.length<20){el.textContent="Not enough bars for a structure map.";return}
+ const rh=Math.max(...recent.slice(0,-1).map(x=>x.high)),rl=Math.min(...recent.slice(0,-1).map(x=>x.low)),ph=Math.max(...prior.map(x=>x.high)),pl=Math.min(...prior.map(x=>x.low)),last=recent.at(-1),atrv=m.atr||atr(b);
+ const bos=last.close>rh?"Bullish BOS":last.close<rl?"Bearish BOS":"No 20-bar BOS";
+ const sweepHigh=last.high>ph&&last.close<ph,sweepLow=last.low<pl&&last.close>pl;
+ const gapUp=b.length>3&&b.at(-1).low>b.at(-3).high,gapDown=b.length>3&&b.at(-1).high<b.at(-3).low;
+ const obBull=b.slice(-8,-1).reverse().find(x=>x.close<x.open),obBear=b.slice(-8,-1).reverse().find(x=>x.close>x.open);
+ const rangeHigh=Math.max(...b.slice(-50).map(x=>x.high)),rangeLow=Math.min(...b.slice(-50).map(x=>x.low)),mid=(rangeHigh+rangeLow)/2;
+ el.innerHTML=`<div class="row"><span>Structure break</span><b>${bos}</b></div>
+ <div class="row"><span>Liquidity sweep</span><b>${sweepHigh?"Buy-side sweep":sweepLow?"Sell-side sweep":"Not detected"}</b></div>
+ <div class="row"><span>Fair value gap (3-candle)</span><b>${gapUp?"Bullish gap":gapDown?"Bearish gap":"Not detected"}</b></div>
+ <div class="row"><span>50-bar dealing range</span><b>${last.close>=mid?"Premium":"Discount"}</b></div>
+ <div class="row"><span>Range midpoint</span><b>${fmt(mid, m.price<10?5:2)}</b></div>
+ <div class="row"><span>Recent opposing candle proxy</span><b>${obBull?"Bullish OB candidate":obBear?"Bearish OB candidate":"Not found"}</b></div>
+ <div class="small muted" style="margin-top:8px">Levels: high ${fmt(rangeHigh)} · low ${fmt(rangeLow)} · ATR ${fmt(atrv)}. These are mechanical candle-pattern proxies, not validated institutional order blocks.</div>`;
+}
+async function fetchTF(item,tf){
+ if(item.provider==="binance"&&settings.binanceEnabled==="yes"){
+  const interval={"15m":"15m","1h":"1h","4h":"4h","1d":"1d"}[tf];
+  const kl=await fetchJson(`https://api.binance.com/api/v3/klines?symbol=${item.symbol}&interval=${interval}&limit=160`);
+  return kl.map(k=>({time:k[0]/1000,open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]}));
+ }
+ if(settings.tdKey&&item.td){
+  const j=await fetchJson(`https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(item.td)}&interval=${tf}&outputsize=160&apikey=${encodeURIComponent(settings.tdKey)}`);
+  if(j.values){const a=j.values.slice().reverse().map(v=>({time:Math.floor(new Date(v.datetime+"Z").getTime()/1000),open:+v.open,high:+v.high,low:+v.low,close:+v.close}));if(a.length>30)return a}
+ }
+ if(settings.yahooEnabled==="yes"&&item.yahoo){
+  const interval=tf==="4h"?"1h":tf==="1d"?"1d":tf;
+  const range=tf==="15m"?"5d":tf==="1d"?"1y":"1mo";
+  const j=await fetchJson(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(item.yahoo)}?range=${range}&interval=${interval}`);
+  const r=j.chart?.result?.[0];if(!r)throw Error("Yahoo data unavailable");
+  let a=r.timestamp.map((t,i)=>({time:t,open:r.indicators.quote[0].open[i],high:r.indicators.quote[0].high[i],low:r.indicators.quote[0].low[i],close:r.indicators.quote[0].close[i]})).filter(x=>[x.open,x.high,x.low,x.close].every(Number.isFinite));
+  if(tf==="4h"){let out=[];for(let i=0;i<a.length;i+=4){let z=a.slice(i,i+4);if(z.length===4)out.push({time:z[0].time,open:z[0].open,high:Math.max(...z.map(x=>x.high)),low:Math.min(...z.map(x=>x.low)),close:z[3].close})}a=out}
+  return a;
+ }
+ throw Error("No configured source supports this timeframe");
+}
+function tfBias(bars){if(!bars||bars.length<55)return {bias:"Unavailable",score:0};const c=bars.map(x=>x.close),e20=ema(c,20).at(-1),e50=ema(c,50).at(-1),last=c.at(-1);return {bias:last>e20&&e20>e50?"BULLISH":last<e20&&e20<e50?"BEARISH":"MIXED",score:last>e20&&e20>e50?1:last<e20&&e20<e50?-1:0}}
+async function runMTF(){
+ const sym=$("mtfSymbol").value,item=universe.find(x=>x.symbol===sym),el=$("mtfResult");el.innerHTML="Loading Daily, 4H, 1H and 15M candles…";
+ const out=await Promise.all(["1d","4h","1h","15m"].map(async tf=>{try{return {tf,bars:await fetchTF(item,tf)}}catch(e){return {tf,error:e.message}}}));
+ const rows=out.map(x=>({tf:x.tf,...(x.bars?tfBias(x.bars):{bias:"Unavailable",score:0}),count:x.bars?.length||0,error:x.error}));
+ const scores=rows.map(x=>x.score),aligned=scores.every(x=>x!==0)&&scores.every(x=>x===scores[0]);
+ const direction=aligned?(scores[0]>0?"BUY":"SELL"):"WAIT";
+ el.innerHTML=`<div class="scroll"><table><thead><tr><th>Timeframe</th><th>Bias</th><th>Bars</th><th>Data</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${x.tf}</td><td>${x.bias}</td><td>${x.count}</td><td>${x.error?esc(x.error):"Loaded"}</td></tr>`).join("")}</tbody></table></div><div class="notice ${aligned?"goodnotice":"badnotice"}">${aligned?"All four timeframes align: "+direction+". This is directional alignment only, not an A+ entry signal.":"No full multi-timeframe alignment. Strict directional confirmation fails."}</div>`;
+}
+function runBacktest(){
+ const sym=$("btSymbol").value,m=marketData[sym],el=$("btResult");if(!m?.bars||m.bars.length<100){el.textContent="Need at least 100 loaded candles. Run a scan first.";return}
+ const b=m.bars,c=b.map(x=>x.close),e20=ema(c,20),e50=ema(c,50);let trades=[],equity=0,peak=0,maxDD=0;
+ for(let i=55;i<b.length-2;i++){
+  const hist=b.slice(0,i+1),a=atr(hist,14);if(!Number.isFinite(a)||a<=0)continue;
+  const hi=Math.max(...hist.slice(-21,-1).map(x=>x.high)),lo=Math.min(...hist.slice(-21,-1).map(x=>x.low));
+  let side=c[i]>e20[i]&&e20[i]>e50[i]&&c[i]>hi?"BUY":c[i]<e20[i]&&e20[i]<e50[i]&&c[i]<lo?"SELL":null;if(!side)continue;
+  const entry=c[i],stop=side==="BUY"?entry-a:entry+a,target=side==="BUY"?entry+2*a:entry-2*a;let result=null;
+  for(let j=i+1;j<Math.min(i+25,b.length);j++){if(side==="BUY"){if(b[j].low<=stop){result=-1;break}if(b[j].high>=target){result=2;break}}else{if(b[j].high>=stop){result=-1;break}if(b[j].low<=target){result=2;break}}}
+  if(result===null)continue;trades.push(result);equity+=result;peak=Math.max(peak,equity);maxDD=Math.max(maxDD,peak-equity);i+=3;
+ }
+ if(!trades.length){el.innerHTML="No completed model trades in this candle sample. This is not proof the strategy has no edge.";return}
+ const wins=trades.filter(x=>x>0).length,win=wins/trades.length*100,avg=trades.reduce((a,x)=>a+x,0)/trades.length;
+ el.innerHTML=`<div class="grid g3"><div><div class="small muted">Completed trades</div><div class="metric">${trades.length}</div></div><div><div class="small muted">Win rate</div><div class="metric">${fmt(win,1)}%</div></div><div><div class="small muted">Net result</div><div class="metric ${equity>=0?"green":"red"}">${fmt(equity,1)}R</div></div></div><div class="row"><span>Expectancy</span><b>${fmt(avg,2)}R / trade</b></div><div class="row"><span>Max drawdown (R)</span><b>${fmt(maxDD,1)}R</b></div><div class="small muted" style="margin-top:8px">Simplified OHLC simulation, 1R stop / 2R target, same-bar stop-first assumption, no spread, fees, slippage or out-of-sample validation. Historical results do not predict future performance.</div>`;
+}
+function playAlert(){
+ try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ctx=new AC(),o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=880;g.gain.setValueAtTime(.001,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.12,ctx.currentTime+.03);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.45);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.46)}catch(e){}
+}
+async function enableBrowserAlerts(){if(!("Notification"in window)){$("alertStatus").textContent="Browser notifications are not supported here.";return}const p=await Notification.requestPermission();$("alertStatus").textContent="Notification permission: "+p}
+function logSignalsAndAlert(){
+ const gate=activeEventGate(),keySet=new Set(signals.map(x=>x.symbol+":"+x.direction));
+ for(const s of signals){const k=s.symbol+":"+s.direction;if(!krV3.lastSignalKeys.has(k)){krV3.signalLog.unshift({time:new Date().toLocaleString(),symbol:s.symbol,side:s.direction,score:s.score,feed:s.source,event:gate?"BLOCKED":"CLEAR"});if(!gate){if($("soundAlerts")?.checked)playAlert();if($("browserAlerts")?.checked&&"Notification"in window&&Notification.permission==="granted")new Notification("KINGDOM ROBOT A+ signal",{body:`${s.symbol} ${s.direction} · score ${s.score}/100`})}}}
+ krV3.lastSignalKeys=keySet;krV3.signalLog=krV3.signalLog.slice(0,200);localStorage.setItem("krV3SignalLog",JSON.stringify(krV3.signalLog));renderSignalLog();
+}
+function renderSignalLog(){const el=$("signalLogRows");if(!el) return;el.innerHTML=krV3.signalLog.length?krV3.signalLog.map(x=>`<tr><td>${esc(x.time)}</td><td>${esc(x.symbol)}</td><td>${x.side}</td><td>${x.score}</td><td>${esc(x.feed)}</td><td>${x.event}</td></tr>`).join(""):'<tr><td colspan="6" class="muted">No signal records yet.</td></tr>'}
+function saveLimits(){krV3.limits={daily:+$("dailyLimit").value,weekly:+$("weeklyLimit").value,positions:+$("maxPositions").value,risk:+$("maxTradeRisk").value};localStorage.setItem("krV3Limits",JSON.stringify(krV3.limits));$("protectionStatus").textContent=`Saved: daily ${krV3.limits.daily}% · weekly ${krV3.limits.weekly}% · max ${krV3.limits.positions} concurrent positions · ${krV3.limits.risk}% risk per trade. These are reminders only; broker enforcement is not connected.`;toast("Protection limits saved.")}
+function exportSignalLog(){const rows=[["Time","Market","Side","Score","Feed","Event gate"],...krV3.signalLog.map(x=>[x.time,x.symbol,x.side,x.score,x.feed,x.event])];const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="kingdom-robot-signal-audit.csv";a.click();URL.revokeObjectURL(a.href)}
+// Preserve original scanner and layer event blackout over the published candidate list.
+const originalBuildSignals=buildSignals;
+buildSignals=function(){originalBuildSignals();const event=activeEventGate();if(event)signals=[]};
+const originalRenderAll=renderAll;
+renderAll=function(){originalRenderAll();renderSMC();logSignalsAndAlert()};
+$("mtfRun").onclick=runMTF;$("addEvent").onclick=()=>{const name=$("eventName").value.trim(),time=$("eventTime").value;if(!name||!time){toast("Enter an event name and date/time.");return}krV3.events.push({name,time,before:Math.max(0,+$("eventBefore").value||0),after:Math.max(0,+$("eventAfter").value||0)});$("eventName").value="";saveEvents();toast("Event blackout added.")};
+$("enableAlerts").onclick=enableBrowserAlerts;$("testSound").onclick=playAlert;$("runBacktest").onclick=runBacktest;$("saveLimits").onclick=saveLimits;$("exportSignals").onclick=exportSignalLog;
+$("smcSymbol").onchange=renderSMC;
+function loadTradingViewChart(){const sym=$("tvSymbol").value,interval=$("tvInterval").value;const base="https://www.tradingview.com/widgetembed/?frameElementId=kr_tv_chart&symbol="+encodeURIComponent(sym)+"&interval="+encodeURIComponent(interval)+"&hidesidetoolbar=0&symboledit=1&saveimage=1&toolbarbg=0B1420&theme=dark&style=1&timezone=Africa%2FKampala&withdateranges=1&hideideas=1&locale=en";$("tvFrame").src=base;$("tvSymbolNote").textContent="Selected TradingView symbol: "+sym+" · timeframe: "+interval+". Check the exchange suffix matches your broker.";$("tvOpenLink").href="https://www.tradingview.com/chart/?symbol="+encodeURIComponent(sym)}
+$("tvLoad").onclick=loadTradingViewChart;$("tvSymbol").onchange=loadTradingViewChart;$("tvInterval").onchange=loadTradingViewChart;
+refreshV3Selects();renderEvents();renderSignalLog();
+$("dailyLimit").value=krV3.limits.daily;$("weeklyLimit").value=krV3.limits.weekly;$("maxPositions").value=krV3.limits.positions;$("maxTradeRisk").value=krV3.limits.risk;
+
+
+// V4 Voice companion — uses the device/browser speech synthesizer; no separate voice API key.
+const krVoice={enabled:false,rate:0.96,pitch:1.0,volume:1.0,welcomed:false};
+function krSpeak(text){
+ if(!('speechSynthesis' in window)){toast('Voice reading is not supported in this browser. Try Chrome.');return}
+ const clean=String(text||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();if(!clean)return;
+ window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(clean);u.rate=krVoice.rate;u.pitch=krVoice.pitch;u.volume=krVoice.volume;
+ const voices=window.speechSynthesis.getVoices();const preferred=voices.find(v=>/^en-(GB|US|AU)/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang));if(preferred)u.voice=preferred;
+ window.speechSynthesis.speak(u);
+}
+function krWelcome(){krSpeak('Welcome to Kingdom Robot. Your royal trading desk is ready. I will help you review the markets, explain the chart, read technical conditions, and report qualified trading setups. Always verify the feed and manage your risk. Let us scan the markets.');krVoice.welcomed=true}
+function krReadChart(){
+ const sym=$('chartSymbol')?.value||'the selected market',m=marketData[sym];
+ if(!m||!m.bars?.length){krSpeak('The chart for '+sym+' is not ready. The live market feed has not supplied enough candle data. Please refresh the market scan and check the data status.');return}
+ const dir=m.bias||'undetermined',rsi=Number.isFinite(m.rsi)?m.rsi.toFixed(1):'unavailable',atr=Number.isFinite(m.atrPct)?m.atrPct.toFixed(2)+' percent':'unavailable';
+ const signal=signals.find(x=>x.symbol===sym);let txt=`Kingdom Robot chart report for ${sym}. Last available price ${fmt(m.price,m.price<10?5:2)}. Market change ${Number.isFinite(m.change)?fmt(m.change,2)+' percent':'unavailable'}. Trend bias ${dir}. Relative strength index ${rsi}. Average true range ${atr}. Data status ${m.status}. Provider ${m.source}. ${signal?`A qualified ${signal.direction} candidate is present with confluence score ${signal.score} out of 100. The scanner does not calculate broker-ready entry, stop-loss or take-profit levels in this version, so confirm those independently before any demo trade.`:'There is no qualified A plus signal for this market at the moment.'} This is analysis, not a guaranteed outcome or an order.`;
+ krSpeak(txt);
+}
+function krReadBrief(){const b=$('brief')?.innerText||'No daily market brief is available yet. Run a scan first.';krSpeak('Kingdom Robot daily market briefing. '+b+' Remember, a stand aside decision is a valid trading decision.');}
+function krReadTape(){
+ const vals=Object.values(marketData);if(!vals.length){krSpeak('The market tape is empty. Please run a market scan first.');return}
+ let parts=vals.map(m=>`${m.name||m.symbol}. ${m.symbol}. Price ${Number.isFinite(m.price)?fmt(m.price,m.price<10?5:2):'unavailable'}. Change ${Number.isFinite(m.change)?fmt(m.change,2)+' percent':'unavailable'}. Trend ${m.bias||'unknown'}. Feed ${m.status||'unknown'} from ${m.source||'unknown source'}.`);
+ krSpeak(`Full Kingdom Robot market tape. ${vals.length} instruments checked. ${parts.join(' ') } ${signals.length?`${signals.length} qualified setups are available.`:'No markets currently meet the strict signal rules.'}`);
+}
+function krSetVoice(on){krVoice.enabled=on;const b=$('voiceToggle');if(b){b.textContent=on?'◖ VOICE ON':'◖ VOICE OFF';b.setAttribute('aria-pressed',String(on))}if(on&&!krVoice.welcomed)krWelcome();else if(!on&&'speechSynthesis'in window)window.speechSynthesis.cancel()}
+$('voiceToggle').addEventListener('click',()=>krSetVoice(!krVoice.enabled));
+$('welcomeVoiceBtn').addEventListener('click',()=>{krSetVoice(true)});
+$('readBriefBtn').addEventListener('click',()=>krReadBrief());
+$('readChartBtn').addEventListener('click',()=>krReadChart());
+$('readTapeBtn').addEventListener('click',()=>krReadTape());
+$('stopVoiceBtn').addEventListener('click',()=>{if('speechSynthesis'in window)window.speechSynthesis.cancel()});
+// When voice mode is enabled, each completed scan is announced after the scan is rendered.
+const krOriginalScan=scan;
+scan=async function(){await krOriginalScan();if(krVoice.enabled){const n=signals.length;krSpeak(`Market scan complete. ${n} qualified A plus setups found. ${n?`Top candidate ${signals[0].name}, ${signals[0].direction}, score ${signals[0].score} out of 100.`:'No qualified setup. Stand aside and wait for better conditions.'}`)}};$('scanBtn').onclick=scan;
+
+
+
+// V6: Royal welcome screen + progressive-web-app notification foundation.
+(function(){
+ const splash=document.getElementById('krSplash'),enter=document.getElementById('krEnter');
+ const feed=document.getElementById('krSplashFeed');
+ if(location.protocol==='https:' && 'serviceWorker' in navigator){
+   navigator.serviceWorker.register('./sw.js').then(()=>{if(feed)feed.textContent='Browser ready. Tap Enter to open your trading desk.'}).catch(()=>{if(feed)feed.textContent='Welcome. Background notification service is not connected yet.'});
+ } else if(feed){feed.textContent='Open this app from a secure HTTPS browser address for install and background notification support.';}
+ function enterApp(){if(splash)splash.hidden=true;try{if(typeof krSetVoice==='function')krSetVoice(true);}catch(e){};try{if(typeof scan==='function')scan();}catch(e){} }
+ if(enter)enter.addEventListener('click',enterApp);
+ const en=document.getElementById('krEnableNotifications');
+ if(en)en.addEventListener('click',async()=>{
+   const status=document.getElementById('krPushStatus');
+   if(!('Notification' in window)){status.textContent='Notifications are not supported in this browser.';return;}
+   if(location.protocol!=='https:' && location.hostname!=='localhost'){status.textContent='Notification permission requires a secure HTTPS site. Open the hosted app over HTTPS.';return;}
+   try{const permission=await Notification.requestPermission();status.textContent='Browser notification permission: '+permission+'. These alerts can appear while the page is active. To receive alerts when the app is closed, the push server and VAPID subscription still need to be connected.';if(permission==='granted' && navigator.serviceWorker){const reg=await navigator.serviceWorker.ready;try{await reg.showNotification('KINGDOM ROBOT notifications enabled',{body:'Notifications are permitted. Background market alerts still require the push server connection.'})}catch(e){}}}catch(e){status.textContent='Could not request notification permission: '+e.message;}
+ });
+ const info=document.getElementById('krInstallHelp');
+ if(info)info.addEventListener('click',()=>{const status=document.getElementById('krPushStatus');status.textContent='To install: host the app files on an HTTPS website, open it in Chrome, then use the browser menu → Install app or Add to Home screen. Closed-app push additionally needs a server to store subscriptions and send Web Push messages using VAPID keys.';});
+})();
+
+</script></body></html>
